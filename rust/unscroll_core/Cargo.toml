@@ -1,0 +1,14 @@
+[package]
+name = "unscroll_core"
+version = "0.1.0"
+edition = "2021"
+description = "Core Rust engine for Unscroll: SHA-256 video fingerprinting, mood evaluation, and break/block rule evaluation."
+
+[lib]
+name = "unscroll_core"
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true

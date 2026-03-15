@@ -49,7 +49,7 @@ app.*.map.json
 
 # Reference APKs & Rust build artifacts
 base/*.apk
-rust/target/
+**/target/
 *.apk
 *.aab
 android/local.properties
