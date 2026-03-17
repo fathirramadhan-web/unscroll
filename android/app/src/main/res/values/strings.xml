@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_description">Detects short-video swipes on apps you choose so Unscroll can count reels locally and display break reminders.</string>
+    <string name="monitor_notification_title">Unscroll is active</string>
+    <string name="monitor_notification_text">Keeping track of short-video swipes privately on your device.</string>
+</resources>
