@@ -1,30 +1,130 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:unscroll/main.dart';
+import 'package:unscroll/services/rust_engine.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  TestWidgetsFlutterBinding.ensureInitialized();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  const nativeChannel = MethodChannel('com.unscroll/native');
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(nativeChannel, (call) async {
+      switch (call.method) {
+        case 'isAccessibilityEnabled':
+        case 'isBatteryOptimizationDisabled':
+        case 'isTrackingActive':
+          return false;
+        case 'getTodayStats':
+          return <String, dynamic>{
+            'scrolls': 0,
+            'interventions': 0,
+            'perApp': <String, dynamic>{},
+            'snoozed': false,
+          };
+        default:
+          return null;
+      }
+    });
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(nativeChannel, null);
+  });
+
+  test('RustEngine fallback evaluates mood, progress, and break triggers', () {
+    final engine = RustEngine.instance;
+
+    final calm = engine.evaluate(
+      todaySwipes: 10,
+      sessionSwipes: 10,
+      breaksToday: 0,
+      warnEvery: 100,
+      warnEnabled: true,
+      forceBlockAt: 300,
+      snoozed: false,
+    );
+    expect(calm.mood, UnscrollMood.calm);
+    expect(calm.action, UnscrollAction.none);
+    expect(calm.nextTarget, 100);
+    expect(calm.progress, closeTo(0.1, 0.01));
+
+    final checkIn = engine.evaluate(
+      todaySwipes: 150,
+      sessionSwipes: 100,
+      breaksToday: 1,
+      warnEvery: 100,
+      warnEnabled: true,
+      forceBlockAt: 300,
+      snoozed: false,
+    );
+    expect(checkIn.mood, UnscrollMood.fried);
+    expect(checkIn.action, UnscrollAction.checkIn);
+    expect(checkIn.savedMinutes, 15);
+
+    final snoozed = engine.evaluate(
+      todaySwipes: 300,
+      sessionSwipes: 100,
+      breaksToday: 2,
+      warnEvery: 100,
+      warnEnabled: true,
+      forceBlockAt: 300,
+      snoozed: true,
+    );
+    expect(snoozed.action, UnscrollAction.none);
+    expect(engine.shortSha256Hex('@creator|clip').length, 16);
+  });
+
+  testWidgets('Unscroll onboarding flows to dashboard and settings', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const ProviderScope(child: UnscrollApp()));
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pumpAndSettle();
+
+    // Step 1: Language selection
+    expect(find.text('Choose your language'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    // Step 2: Apps selection
+    expect(find.text('Which apps pull you in?'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    // Step 3: Mode selection
+    expect(find.text('How should Unscroll stop you?'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    // Step 4: Permissions -> Skip for now
+    expect(find.text('Last step: permissions'), findsOneWidget);
+    await tester.tap(find.text('Skip for now'));
+    await tester.pumpAndSettle();
+
+    // Dashboard rendered
+    expect(find.text('Protection is off'), findsOneWidget);
+    expect(find.text('Swipes today'), findsOneWidget);
+
+    // Simulate +10 test swipes
+    await tester.ensureVisible(find.text('+10 test swipes'));
+    await tester.tap(find.text('+10 test swipes'));
+    await tester.pumpAndSettle();
+    expect(find.text('10'), findsWidgets);
+
+    // Navigate to Settings
+    await tester.ensureVisible(find.byIcon(Icons.tune_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.tune_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Preview break screen'), 200);
+    expect(find.text('Preview break screen'), findsOneWidget);
   });
 }

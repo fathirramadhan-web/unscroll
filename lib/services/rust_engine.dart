@@ -183,7 +183,10 @@ class RustEngine {
         calloc.free(outPtr);
       }
     }
-    return fingerprint64(input).toRadixString(16).padLeft(16, '0');
+    final val = fingerprint64(input);
+    final hi = ((val >> 32) & 0xFFFFFFFF).toRadixString(16).padLeft(8, '0');
+    final lo = (val & 0xFFFFFFFF).toRadixString(16).padLeft(8, '0');
+    return '$hi$lo';
   }
 
   UnscrollEvalSnapshot _evaluateFallback({
