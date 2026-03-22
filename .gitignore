@@ -47,10 +47,7 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Reference APKs & Rust build artifacts
-base/*.apk
 **/target/
-*.apk
-*.aab
 android/local.properties
+
 
