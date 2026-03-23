@@ -1,7 +1,7 @@
 <div align="center">
   <img src="assets/brand/unscroll-icon.png" width="68" height="68" alt="Unscroll App Icon" />
   <h1>Unscroll</h1>
-  <p><strong>Cyber Calm Short-Video Doomscroll Blocker &amp; Mindful Break Companion</strong></p>
+  <p><strong>Doomscroll Blocker &amp; Mindful Break Companion</strong></p>
   <p>Rust FFI Core &middot; Flutter &amp; Riverpod &middot; Kotlin Android AccessibilityService</p>
 </div>
 
