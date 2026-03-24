@@ -350,8 +350,7 @@ class EnStrings implements AppStrings {
   @override
   String get licensesDesc => 'Unscroll and the libraries it uses';
   @override
-  String get openSourceFooter =>
-      'Unscroll · Cyber Calm Edition · Built with Rust + Flutter';
+  String get openSourceFooter => 'Unscroll · Built with Rust + Flutter';
 
   @override
   String get breakCheckInTitle => 'Still worth it?';
@@ -620,8 +619,7 @@ class IdStrings implements AppStrings {
   @override
   String get licensesDesc => 'Unscroll dan library yang dipakai';
   @override
-  String get openSourceFooter =>
-      'Unscroll · Edisi Cyber Calm · Dibangun dengan Rust + Flutter';
+  String get openSourceFooter => 'Unscroll · Dibangun dengan Rust + Flutter';
 
   @override
   String get breakCheckInTitle => 'Masih mau lanjut?';

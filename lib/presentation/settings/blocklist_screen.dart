@@ -354,14 +354,6 @@ class BlocklistScreen extends ConsumerWidget {
                 ),
 
                 const SizedBox(height: 18),
-                Text(
-                  s.openSourceFooter,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppPalette.textMuted,
-                  ),
-                ),
-                const SizedBox(height: 8),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
