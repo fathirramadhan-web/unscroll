@@ -104,57 +104,56 @@ Typography pairs **Inter** for body/UI labels with **InterTight** using *tabular
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="docs/screenshots/unscroll/01_onboarding_language.png" alt="Onboarding Language" /><br/>
+      <img src="screenshots/01_onboarding_language.png" alt="Onboarding Language" /><br/>
       <sub><b>Onboarding 1:</b> Language Selection</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/screenshots/unscroll/02_onboarding_apps.png" alt="Onboarding Apps" /><br/>
+      <img src="screenshots/02_onboarding_apps.png" alt="Onboarding Apps" /><br/>
       <sub><b>Onboarding 2:</b> Target Apps</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/screenshots/unscroll/03_onboarding_mode.png" alt="Onboarding Mode" /><br/>
+      <img src="screenshots/03_onboarding_mode.png" alt="Onboarding Mode" /><br/>
       <sub><b>Onboarding 3:</b> Stop Mode &amp; Limit</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <img src="docs/screenshots/unscroll/05_accessibility_disclosure.png" alt="Accessibility Disclosure" /><br/>
+      <img src="screenshots/05_accessibility_disclosure.png" alt="Accessibility Disclosure" /><br/>
       <sub><b>Disclosure:</b> Privacy Transparency</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/screenshots/unscroll/06b_dashboard_active_ring.png" alt="Dashboard Ring Gauge" /><br/>
+      <img src="screenshots/06b_dashboard_active_ring.png" alt="Dashboard Ring Gauge" /><br/>
       <sub><b>Dashboard:</b> Ring Gauge &amp; Mood</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/screenshots/unscroll/07_dashboard_stats.png" alt="Dashboard Stats" /><br/>
+      <img src="screenshots/07_dashboard_stats.png" alt="Dashboard Stats" /><br/>
       <sub><b>Stats:</b> Per-App Breakdown</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <img src="docs/screenshots/unscroll/08_settings_top.png" alt="Settings Top" /><br/>
+      <img src="screenshots/08_settings_top.png" alt="Settings Top" /><br/>
       <sub><b>Settings:</b> Rules &amp; Blocklist</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/screenshots/unscroll/13_break_preview_checkin.png" alt="Break Check-in" /><br/>
+      <img src="screenshots/13_break_preview_checkin.png" alt="Break Check-in" /><br/>
       <sub><b>Break Screen:</b> Check-in Mode</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/screenshots/unscroll/14_break_preview_hard_block.png" alt="Break Hard Block" /><br/>
+      <img src="screenshots/14_break_preview_hard_block.png" alt="Break Hard Block" /><br/>
       <sub><b>Break Screen:</b> Hard Block Mode</sub>
     </td>
   </tr>
 </table>
 
 <details>
-<summary>View full list of all screenshots (Unscroll &amp; Original Reference)</summary>
+<summary>View full list of all Unscroll screenshots</summary>
 
-- **Unscroll Screenshots**: [`docs/screenshots/unscroll/`](docs/screenshots/unscroll/)
-  - [01_onboarding_language.png](docs/screenshots/unscroll/01_onboarding_language.png) &middot; [02_onboarding_apps.png](docs/screenshots/unscroll/02_onboarding_apps.png) &middot; [03_onboarding_mode.png](docs/screenshots/unscroll/03_onboarding_mode.png) &middot; [04_onboarding_permissions.png](docs/screenshots/unscroll/04_onboarding_permissions.png)
-  - [05_accessibility_disclosure.png](docs/screenshots/unscroll/05_accessibility_disclosure.png) &middot; [06_dashboard_initial.png](docs/screenshots/unscroll/06_dashboard_initial.png) &middot; [06b_dashboard_active_ring.png](docs/screenshots/unscroll/06b_dashboard_active_ring.png) &middot; [07_dashboard_stats.png](docs/screenshots/unscroll/07_dashboard_stats.png)
-  - [08_settings_top.png](docs/screenshots/unscroll/08_settings_top.png) &middot; [09_checkin_sheet.png](docs/screenshots/unscroll/09_checkin_sheet.png) &middot; [10_settings_mid.png](docs/screenshots/unscroll/10_settings_mid.png) &middot; [11_language_sheet.png](docs/screenshots/unscroll/11_language_sheet.png)
-  - [12_setup_flow.png](docs/screenshots/unscroll/12_setup_flow.png) &middot; [13_break_preview_checkin.png](docs/screenshots/unscroll/13_break_preview_checkin.png) &middot; [14_break_preview_hard_block.png](docs/screenshots/unscroll/14_break_preview_hard_block.png) &middot; [15_thank_you_dialog.png](docs/screenshots/unscroll/15_thank_you_dialog.png) &middot; [16_settings_bottom.png](docs/screenshots/unscroll/16_settings_bottom.png)
-- **Original App Reference & Analysis**: [`docs/ORIGINAL_APP_ANALYSIS.md`](docs/ORIGINAL_APP_ANALYSIS.md) &middot; [`docs/screenshots/original/`](docs/screenshots/original/)
+- **Unscroll Screenshots**: [`screenshots/`](screenshots/)
+  - [01_onboarding_language.png](screenshots/01_onboarding_language.png) &middot; [02_onboarding_apps.png](screenshots/02_onboarding_apps.png) &middot; [03_onboarding_mode.png](screenshots/03_onboarding_mode.png) &middot; [04_onboarding_permissions.png](screenshots/04_onboarding_permissions.png)
+  - [05_accessibility_disclosure.png](screenshots/05_accessibility_disclosure.png) &middot; [06_dashboard_initial.png](screenshots/06_dashboard_initial.png) &middot; [06b_dashboard_active_ring.png](screenshots/06b_dashboard_active_ring.png) &middot; [07_dashboard_stats.png](screenshots/07_dashboard_stats.png)
+  - [08_settings_top.png](screenshots/08_settings_top.png) &middot; [09_checkin_sheet.png](screenshots/09_checkin_sheet.png) &middot; [10_settings_mid.png](screenshots/10_settings_mid.png) &middot; [11_language_sheet.png](screenshots/11_language_sheet.png)
+  - [12_setup_flow.png](screenshots/12_setup_flow.png) &middot; [13_break_preview_checkin.png](screenshots/13_break_preview_checkin.png) &middot; [14_break_preview_hard_block.png](screenshots/14_break_preview_hard_block.png) &middot; [15_thank_you_dialog.png](screenshots/15_thank_you_dialog.png) &middot; [16_settings_bottom.png](screenshots/16_settings_bottom.png)
 
 </details>
 
@@ -198,7 +197,7 @@ unscroll/
 │   ├── fonts/                          # Inter & InterTight (OFL)
 │   └── images/apps/                    # Target social platform icons
 ├── test/widget_test.dart               # Flutter unit & widget tests
-└── docs/                               # Original app analysis & screenshots
+└── screenshots/                        # Unscroll UI showcase screenshots
 ```
 
 ---
