@@ -69,41 +69,69 @@ object AppDetector {
         return false
     }
 
-    private fun containsViewIdSubstring(node: AccessibilityNodeInfo?, needle: String, depth: Int = 0): Boolean {
-        if (node == null || depth > 8) return false
-        val id = node.viewIdResourceName?.lowercase() ?: ""
-        if (id.contains(needle) && node.isVisibleToUser) return true
-        for (i in 0 until node.childCount) {
-            if (containsViewIdSubstring(node.getChild(i), needle, depth + 1)) return true
+    private const val MAX_TRAVERSAL_DEPTH = 48
+    private const val MAX_VISITED_NODES = 400
+    private const val MAX_FINGERPRINT_TOKENS = 14
+
+    private fun traversePreOrder(
+        root: AccessibilityNodeInfo?,
+        maxDepth: Int = MAX_TRAVERSAL_DEPTH,
+        maxNodes: Int = MAX_VISITED_NODES,
+        visitor: (AccessibilityNodeInfo) -> Boolean
+    ) {
+        if (root == null) return
+        val stack = ArrayDeque<Pair<AccessibilityNodeInfo, Int>>()
+        stack.addLast(root to 0)
+        var visited = 0
+        while (stack.isNotEmpty() && visited < maxNodes) {
+            val (node, depth) = stack.removeLast()
+            visited += 1
+            if (!visitor(node)) return
+            if (depth >= maxDepth) continue
+            for (i in node.childCount - 1 downTo 0) {
+                node.getChild(i)?.let { stack.addLast(it to depth + 1) }
+            }
         }
-        return false
+    }
+
+    private fun containsViewIdSubstring(node: AccessibilityNodeInfo?, needle: String): Boolean {
+        var found = false
+        traversePreOrder(node) { current ->
+            val id = current.viewIdResourceName?.lowercase() ?: ""
+            if (id.contains(needle) && current.isVisibleToUser) {
+                found = true
+                false
+            } else {
+                true
+            }
+        }
+        return found
     }
 
     fun computeVideoFingerprint(root: AccessibilityNodeInfo?, packageName: String): String {
         val parts = mutableListOf(packageName)
-        collectFingerprintTokens(root, parts, 0)
+        collectFingerprintTokens(root, parts)
         val joined = parts.joinToString("|")
         val digest = MessageDigest.getInstance("SHA-256").digest(joined.toByteArray())
         return digest.take(8).joinToString("") { "%02x".format(it) }
     }
 
     private fun collectFingerprintTokens(
-        node: AccessibilityNodeInfo?,
-        out: MutableList<String>,
-        depth: Int
+        root: AccessibilityNodeInfo?,
+        out: MutableList<String>
     ) {
-        if (node == null || depth > 7 || out.size >= 14) return
-        val text = node.text?.toString()?.trim()
-        if (!text.isNullOrEmpty() && text.length in 2..80 && node.isVisibleToUser) {
-            out.add(text)
-        } else {
-            val desc = node.contentDescription?.toString()?.trim()
-            if (!desc.isNullOrEmpty() && desc.length in 2..80 && node.isVisibleToUser) {
-                out.add(desc)
+        traversePreOrder(root) { node ->
+            if (out.size >= MAX_FINGERPRINT_TOKENS) return@traversePreOrder false
+            val text = node.text?.toString()?.trim()
+            if (!text.isNullOrEmpty() && text.length in 2..80 && node.isVisibleToUser) {
+                out.add(text)
+            } else {
+                val desc = node.contentDescription?.toString()?.trim()
+                if (!desc.isNullOrEmpty() && desc.length in 2..80 && node.isVisibleToUser) {
+                    out.add(desc)
+                }
             }
-        }
-        for (i in 0 until node.childCount) {
-            collectFingerprintTokens(node.getChild(i), out, depth + 1)
+            out.size < MAX_FINGERPRINT_TOKENS
         }
     }
 }
