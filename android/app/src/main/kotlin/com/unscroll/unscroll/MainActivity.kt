@@ -102,6 +102,7 @@ class MainActivity : FlutterActivity() {
                 "setBlocklist" -> {
                     val list = call.argument<List<String>>("packages") ?: emptyList()
                     NativePrefs.setBlocklist(this, list.toSet())
+                    OverlayManager.hidePill(this)
                     result.success(null)
                 }
                 "setRules" -> {
@@ -167,6 +168,11 @@ class MainActivity : FlutterActivity() {
         }
         startActivity(fallback)
         return false
+    }
+
+    override fun onResume() {
+        super.onResume()
+        OverlayManager.hidePill(this)
     }
 
     override fun onDestroy() {

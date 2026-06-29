@@ -86,17 +86,29 @@ class UnscrollAccessibilityService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         val pkg = event?.packageName?.toString() ?: return
-        if (pkg == packageName || pkg == "com.android.systemui") return
+        if (pkg == "com.android.systemui") return
+        if (pkg == packageName) {
+            if (rootInActiveWindow?.packageName?.toString() == packageName) {
+                lastPackage = null
+                cancelPendingScans()
+                OverlayManager.hidePill(this)
+            }
+            return
+        }
 
         val config = NativePrefs.readConfig(this)
         if (!config.trackingActive) {
+            lastPackage = null
             cancelPendingScans()
             OverlayManager.hidePill(this)
             return
         }
 
         if (!AppDetector.isSupportedShortVideoPackage(pkg) || !config.blocklist.contains(pkg)) {
-            if (lastPackage != null && lastPackage != pkg) {
+            val activePkg = rootInActiveWindow?.packageName?.toString()
+            val disabledTargetApp = AppDetector.isSupportedShortVideoPackage(pkg) && !config.blocklist.contains(pkg)
+            val leftMonitoredApp = activePkg == null || activePkg == pkg || !config.blocklist.contains(activePkg)
+            if (disabledTargetApp || leftMonitoredApp) {
                 lastPackage = null
                 cancelPendingScans()
                 OverlayManager.hidePill(this)
