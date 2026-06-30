@@ -22,6 +22,14 @@ object AppDetector {
         "com.google.android.youtube:id/shorts_player"
     )
 
+    private val tiktokFeedIdSuffixes = listOf(
+        "view_rootview",
+        "player_view",
+        "long_press_layout",
+        "video_container_area",
+        "player_view_pager"
+    )
+
     fun canonicalAppId(packageName: String): String = when {
         packageName == "com.instagram.android" -> "instagram"
         packageName == "com.zhiliaoapp.musically" || packageName == "com.ss.android.ugc.trill" -> "tiktok"
@@ -48,7 +56,10 @@ object AppDetector {
                 val customIds = youtubeShortIds.map { it.replace("com.google.android.youtube", basePkg) }
                 hasAnyVisibleViewId(root, customIds)
             }
-            packageName == "com.zhiliaoapp.musically" || packageName == "com.ss.android.ugc.trill" -> true
+            isTikTokPackage(packageName) -> {
+                val customIds = tiktokFeedIdSuffixes.map { "$packageName:id/$it" }
+                hasAnyVisibleViewId(root, customIds)
+            }
             packageName == "com.facebook.katana" -> containsViewIdSubstring(root, "fb_shorts") || containsViewIdSubstring(root, "reel")
             packageName == "com.twitter.android" -> containsViewIdSubstring(root, "video") || containsViewIdSubstring(root, "immersive")
             else -> false
@@ -56,12 +67,15 @@ object AppDetector {
     }
 
     private fun hasAnyVisibleViewId(root: AccessibilityNodeInfo, viewIds: List<String>): Boolean {
+        val rect = Rect()
         for (id in viewIds) {
             try {
                 val nodes = root.findAccessibilityNodeInfosByViewId(id)
                 if (!nodes.isNullOrEmpty()) {
                     for (node in nodes) {
-                        if (node.isVisibleToUser) return true
+                        if (!node.isVisibleToUser) continue
+                        node.getBoundsInScreen(rect)
+                        if (rect.width() > 0 && rect.height() > 0) return true
                     }
                 }
             } catch (_: Exception) {
