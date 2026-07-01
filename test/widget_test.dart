@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:unscroll/main.dart';
+import 'package:unscroll/presentation/providers/app_state_provider.dart';
 import 'package:unscroll/services/rust_engine.dart';
 
 void main() {
@@ -126,5 +127,33 @@ void main() {
     expect(find.text('Settings'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Preview break screen'), 200);
     expect(find.text('Preview break screen'), findsOneWidget);
+  });
+
+  testWidgets('Simulated swipes trigger Check-in dialog at threshold', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'unscroll_onboarding_done': true,
+      'unscroll_warn_enabled': true,
+      'unscroll_warn_every': 20,
+      'unscroll_force_block_at': 0,
+    });
+
+    await tester.pumpWidget(const ProviderScope(child: UnscrollApp()));
+    await tester.pumpAndSettle();
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(UnscrollApp)),
+    );
+    final firstAction =
+        await container.read(appStateProvider.notifier).simulateTestSwipes(10);
+    expect(firstAction, UnscrollAction.none);
+
+    await tester.ensureVisible(find.text('+10 test swipes'));
+    await tester.tap(find.text('+10 test swipes'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Still worth it?'), findsOneWidget);
+    expect(find.text('Keep going'), findsOneWidget);
   });
 }

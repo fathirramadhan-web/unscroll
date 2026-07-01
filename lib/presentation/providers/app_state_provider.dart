@@ -374,10 +374,12 @@ class AppStateNotifier extends StateNotifier<AppState> {
       state.warnEnabled,
       state.forceBlockAt,
     );
-    final breaks = eval.action != UnscrollAction.none
+    final triggeredAction = eval.action;
+    final breaks = triggeredAction != UnscrollAction.none
         ? state.stat.breaksToday + 1
         : state.stat.breaksToday;
-    final nextSession = eval.action == UnscrollAction.checkIn ? 0 : session;
+    final nextSession =
+        triggeredAction == UnscrollAction.checkIn ? 0 : session;
     final finalStat = prelim.copyWith(
       breaksToday: breaks,
       sessionScrollCount: nextSession,
@@ -391,7 +393,7 @@ class AppStateNotifier extends StateNotifier<AppState> {
     final savedStat = finalStat.copyWith(savedMinutes: eval.savedMinutes);
     await _repo.saveTodayStats(savedStat);
     state = state.copyWith(stat: savedStat, eval: eval);
-    return eval.action;
+    return triggeredAction;
   }
 
   @override
