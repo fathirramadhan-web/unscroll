@@ -156,4 +156,45 @@ void main() {
     expect(find.text('Still worth it?'), findsOneWidget);
     expect(find.text('Keep going'), findsOneWidget);
   });
+
+  testWidgets('Native refresh keeps per-app counts aligned with native total', (
+    WidgetTester tester,
+  ) async {
+    var nativeStats = <String, dynamic>{
+      'scrolls': 3,
+      'interventions': 0,
+      'perApp': <String, dynamic>{'tiktok': 3},
+      'snoozed': false,
+    };
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(nativeChannel, (call) async {
+      switch (call.method) {
+        case 'isAccessibilityEnabled':
+        case 'isBatteryOptimizationDisabled':
+        case 'isTrackingActive':
+          return false;
+        case 'getTodayStats':
+          return nativeStats;
+        default:
+          return null;
+      }
+    });
+    SharedPreferences.setMockInitialValues({'unscroll_onboarding_done': true});
+
+    await tester.pumpWidget(const ProviderScope(child: UnscrollApp()));
+    await tester.pumpAndSettle();
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(UnscrollApp)),
+    );
+    final notifier = container.read(appStateProvider.notifier);
+    await notifier.simulateTestSwipes(20);
+    expect(container.read(appStateProvider).stat.todayScrollCount, 23);
+    expect(container.read(appStateProvider).stat.perAppScrolls['instagram'], 20);
+
+    await notifier.refreshFromNative();
+    final synced = container.read(appStateProvider).stat;
+    expect(synced.todayScrollCount, 3);
+    expect(synced.perAppScrolls, {'tiktok': 3});
+  });
 }

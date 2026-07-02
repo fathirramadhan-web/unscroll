@@ -179,14 +179,12 @@ class AppStateNotifier extends StateNotifier<AppState> {
     final breaks = (raw['interventions'] as num?)?.toInt() ?? current.breaksToday;
     final snoozed = raw['snoozed'] as bool? ?? current.snoozedToday;
     final perAppRaw = (raw['perApp'] as Map?)?.cast<String, dynamic>();
-    final perApp = Map<String, int>.from(current.perAppScrolls);
-    if (perAppRaw != null) {
-      perAppRaw.forEach((k, v) {
-        perApp[k] = (v as num).toInt();
-      });
-    }
+    final perApp = perAppRaw != null
+        ? perAppRaw.map((k, v) => MapEntry(k, (v as num).toInt()))
+        : Map<String, int>.from(current.perAppScrolls);
     return current.copyWith(
       todayScrollCount: scrolls,
+      sessionScrollCount: scrolls == 0 ? 0 : current.sessionScrollCount,
       breaksToday: breaks,
       snoozedToday: snoozed,
       perAppScrolls: perApp,
