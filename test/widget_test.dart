@@ -197,4 +197,20 @@ void main() {
     expect(synced.todayScrollCount, 3);
     expect(synced.perAppScrolls, {'tiktok': 3});
   });
+
+  testWidgets('Just Counting mode renders swipes today once inside ring', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'unscroll_onboarding_done': true,
+      'unscroll_warn_enabled': false,
+      'unscroll_force_block_at': 0,
+    });
+
+    await tester.pumpWidget(const ProviderScope(child: UnscrollApp()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Just counting. No check-ins or blocks.'), findsOneWidget);
+    expect(find.text('swipes today'), findsOneWidget);
+  });
 }

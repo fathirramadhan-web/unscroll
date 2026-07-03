@@ -70,7 +70,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     }
   }
 
-  String _ringSubtitle(dynamic s, AppState state) {
+  String? _ringSubtitle(dynamic s, AppState state) {
     if (state.eval.nextTarget > 0) {
       if (state.warnEnabled &&
           (state.forceBlockAt == 0 ||
@@ -79,7 +79,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       }
       return s.feedsLockAt(state.eval.nextTarget);
     }
-    return s.swipesToday;
+    return null;
   }
 
   String _captionBelowRing(dynamic s, AppState state) {
@@ -98,6 +98,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     final state = ref.watch(appStateProvider);
     final notifier = ref.read(appStateProvider.notifier);
     final moodColor = _moodColor(state.eval.mood);
+    final ringSubtitle = _ringSubtitle(s, state);
     final maxAppCount = math.max(
       1,
       state.stat.perAppScrolls.values.fold<int>(0, math.max),
@@ -206,15 +207,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                         .textTheme
                                         .displayLarge,
                                   ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    _ringSubtitle(s, state),
-                                    style: const TextStyle(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppPalette.textSecondary,
+                                  if (ringSubtitle != null) ...[
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      ringSubtitle,
+                                      style: const TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppPalette.textSecondary,
+                                      ),
                                     ),
-                                  ),
+                                  ],
                                   const SizedBox(height: 2),
                                   Text(
                                     s.swipesToday,
