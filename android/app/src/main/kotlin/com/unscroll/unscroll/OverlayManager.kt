@@ -14,7 +14,9 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 
 enum class OverlayActionMode { CHECK_IN, BLOCK }
@@ -24,7 +26,7 @@ object OverlayManager {
     private var pillView: LinearLayout? = null
     private var pillCountText: TextView? = null
     private var pillDotView: View? = null
-    private var interceptorView: LinearLayout? = null
+    private var interceptorView: View? = null
 
     private fun dp(context: Context, value: Float): Int =
         (value * context.resources.displayMetrics.density).toInt()
@@ -177,11 +179,19 @@ object OverlayManager {
             val wm = context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager ?: return@post
             val isId = language == "id"
 
+            val scrollRoot = ScrollView(context).apply {
+                isFillViewport = true
+                setBackgroundColor(Color.parseColor("#F5090B10"))
+            }
+
             val root = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setBackgroundColor(Color.parseColor("#F5090B10"))
-                setPadding(dp(context, 28f), dp(context, 48f), dp(context, 28f), dp(context, 48f))
+                layoutParams = FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT
+                )
+                setPadding(dp(context, 28f), dp(context, 36f), dp(context, 28f), dp(context, 36f))
             }
 
             val badge = TextView(context).apply {
@@ -289,6 +299,8 @@ object OverlayManager {
                 )
             )
 
+            scrollRoot.addView(root)
+
             val params = WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.MATCH_PARENT,
@@ -298,8 +310,8 @@ object OverlayManager {
             )
 
             try {
-                wm.addView(root, params)
-                interceptorView = root
+                wm.addView(scrollRoot, params)
+                interceptorView = scrollRoot
             } catch (_: Exception) {
             }
         }

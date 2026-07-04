@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:unscroll/main.dart';
+import 'package:unscroll/presentation/overlay_preview/overlay_preview_dialog.dart';
 import 'package:unscroll/presentation/providers/app_state_provider.dart';
 import 'package:unscroll/services/rust_engine.dart';
 
@@ -212,5 +213,40 @@ void main() {
 
     expect(find.text('Just counting. No check-ins or blocks.'), findsOneWidget);
     expect(find.text('swipes today'), findsOneWidget);
+  });
+
+  testWidgets('OverlayPreviewDialog scrolls cleanly on 360dp landscape height', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(640, 360);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () => showBreakOverlayPreview(context),
+                  child: const Text('Open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SingleChildScrollView), findsOneWidget);
+    await tester.ensureVisible(find.text('Snooze for today'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 }

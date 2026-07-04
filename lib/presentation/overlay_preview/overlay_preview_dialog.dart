@@ -16,7 +16,7 @@ Future<void> showBreakOverlayPreview(
     barrierDismissible: isPreview,
     barrierLabel: 'BreakOverlay',
     barrierColor: Colors.black.withValues(alpha: 0.78),
-    pageBuilder: (ctx, _, __) => OverlayPreviewDialog(
+    pageBuilder: (ctx, _, _) => OverlayPreviewDialog(
       initialHardBlock: initialHardBlock,
       isPreview: isPreview,
     ),
@@ -64,7 +64,7 @@ class _OverlayPreviewDialogState extends ConsumerState<OverlayPreviewDialog> {
         child: SafeArea(
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 520),
                 child: GlassCard(
@@ -75,9 +75,10 @@ class _OverlayPreviewDialogState extends ConsumerState<OverlayPreviewDialog> {
                           ? AppPalette.coral
                           : AppPalette.emeraldGlow)
                       .withValues(alpha: 0.4),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
                       if (widget.isPreview) ...[
                         Container(
                           padding: const EdgeInsets.all(4),
@@ -204,7 +205,8 @@ class _OverlayPreviewDialogState extends ConsumerState<OverlayPreviewDialog> {
                           ),
                         ),
                       ],
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
