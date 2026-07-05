@@ -4,8 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:unscroll/main.dart';
+import 'package:unscroll/presentation/onboarding/setup_flow.dart';
 import 'package:unscroll/presentation/overlay_preview/overlay_preview_dialog.dart';
 import 'package:unscroll/presentation/providers/app_state_provider.dart';
+import 'package:unscroll/presentation/settings/blocklist_screen.dart';
+import 'package:unscroll/presentation/widgets/accessibility_disclosure_sheet.dart';
 import 'package:unscroll/services/rust_engine.dart';
 
 void main() {
@@ -248,5 +251,66 @@ void main() {
     await tester.ensureVisible(find.text('Snooze for today'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Check-ins row tap toggles switch and 1080p CTAs stay visible', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    SharedPreferences.setMockInitialValues({'unscroll_onboarding_done': true});
+
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(home: BlocklistScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Check in every'), findsOneWidget);
+    await tester.tap(find.text('Check-ins'));
+    await tester.pumpAndSettle();
+    expect(find.text('Check in every'), findsNothing);
+
+    await tester.tap(find.text('Check-ins'));
+    await tester.pumpAndSettle();
+    expect(find.text('Check in every'), findsOneWidget);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: ElevatedButton(
+                onPressed: () => showAccessibilityDisclosure(context),
+                child: const Text('Disclosure'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Disclosure'));
+    await tester.pumpAndSettle();
+
+    final agreeRect = tester.getRect(find.text('Agree and continue'));
+    expect(agreeRect.bottom <= 640, isTrue);
+
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(home: SetupFlowScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Allow').last);
+    await tester.pumpAndSettle();
+    final popupAllowRect = tester.getRect(find.text('Allow').last);
+    expect(popupAllowRect.bottom <= 640, isTrue);
   });
 }

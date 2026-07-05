@@ -42,24 +42,24 @@ class _SetupFlowScreenState extends ConsumerState<SetupFlowScreen>
       body: CyberBackground(
         child: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const CyberBackButton(),
-                const SizedBox(height: 20),
+                const SizedBox(height: 10),
                 Text(
                   s.permissions,
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 4),
                 Text(
                   s.setupDesc,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 12),
                 const PermissionStepsList(showExtendedSteps: true),
-                const SizedBox(height: 18),
+                const SizedBox(height: 12),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -117,7 +117,7 @@ class PermissionStepsList extends ConsumerWidget {
             await NativeBridge.instance.requestAccessibilityPermission();
           },
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         _PermissionStepCard(
           stepNumber: 2,
           title: s.stepBatteryTitle,
@@ -129,7 +129,7 @@ class PermissionStepsList extends ConsumerWidget {
           },
         ),
         if (showExtendedSteps) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           _PermissionStepCard(
             stepNumber: 3,
             title: s.stepAutostartTitle,
@@ -141,7 +141,7 @@ class PermissionStepsList extends ConsumerWidget {
               await notifier.markAutostartDone(true);
             },
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           _PermissionStepCard(
             stepNumber: 4,
             title: s.stepPopupTitle,
@@ -179,7 +179,7 @@ class _PermissionStepCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GlassCard(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       borderColor: granted
           ? AppPalette.emerald.withValues(alpha: 0.45)
           : AppPalette.border,

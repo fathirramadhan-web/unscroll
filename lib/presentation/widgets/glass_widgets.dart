@@ -210,12 +210,17 @@ class CyberPillButton extends StatelessWidget {
                       Icon(icon, size: 18, color: Colors.white),
                       const SizedBox(width: 8),
                     ],
-                    Text(
-                      label,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: compact ? 13.5 : 15.5,
-                        fontWeight: FontWeight.w700,
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: compact ? 13.5 : 15.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                     ),
                   ],

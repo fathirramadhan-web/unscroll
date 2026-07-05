@@ -23,12 +23,14 @@ class AccessibilityDisclosureSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context);
     final bottomInset = MediaQuery.of(context).viewPadding.bottom;
+    final maxHeight = MediaQuery.of(context).size.height * 0.88;
 
     return SafeArea(
       top: false,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(22, 12, 22, 20 + bottomInset),
-        child: SingleChildScrollView(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(22, 12, 22, 18 + bottomInset),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,45 +45,55 @@ class AccessibilityDisclosureSheet extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
-              Text(
-                s.a11yDisclosureTitle,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                s.a11yDisclosureIntro,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 18),
-              _DisclosureItem(
-                icon: Icons.visibility_outlined,
-                accent: AppPalette.cyan,
-                title: s.a11yReadsTitle,
-                body: s.a11yReadsBody,
+              const SizedBox(height: 14),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        s.a11yDisclosureTitle,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        s.a11yDisclosureIntro,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 14),
+                      _DisclosureItem(
+                        icon: Icons.visibility_outlined,
+                        accent: AppPalette.cyan,
+                        title: s.a11yReadsTitle,
+                        body: s.a11yReadsBody,
+                      ),
+                      const SizedBox(height: 10),
+                      _DisclosureItem(
+                        icon: Icons.track_changes_rounded,
+                        accent: AppPalette.violetGlow,
+                        title: s.a11yWhyTitle,
+                        body: s.a11yWhyBody,
+                      ),
+                      const SizedBox(height: 10),
+                      _DisclosureItem(
+                        icon: Icons.verified_user_outlined,
+                        accent: AppPalette.emeraldGlow,
+                        title: s.a11yPrivateTitle,
+                        body: s.a11yPrivateBody,
+                      ),
+                      const SizedBox(height: 10),
+                      _DisclosureItem(
+                        icon: Icons.tune_rounded,
+                        accent: AppPalette.amber,
+                        title: s.a11yControlTitle,
+                        body: s.a11yControlBody,
+                      ),
+                    ],
+                  ),
+                ),
               ),
               const SizedBox(height: 14),
-              _DisclosureItem(
-                icon: Icons.track_changes_rounded,
-                accent: AppPalette.violetGlow,
-                title: s.a11yWhyTitle,
-                body: s.a11yWhyBody,
-              ),
-              const SizedBox(height: 14),
-              _DisclosureItem(
-                icon: Icons.verified_user_outlined,
-                accent: AppPalette.emeraldGlow,
-                title: s.a11yPrivateTitle,
-                body: s.a11yPrivateBody,
-              ),
-              const SizedBox(height: 14),
-              _DisclosureItem(
-                icon: Icons.tune_rounded,
-                accent: AppPalette.amber,
-                title: s.a11yControlTitle,
-                body: s.a11yControlBody,
-              ),
-              const SizedBox(height: 22),
               SizedBox(
                 width: double.infinity,
                 child: CyberPillButton(
