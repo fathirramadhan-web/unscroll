@@ -198,9 +198,10 @@ class RustEngine {
     required int forceBlockAt,
     required bool snoozed,
   }) {
+    final activeWarnEvery = warnEnabled ? warnEvery : 0;
     final ref = forceBlockAt > 0
         ? forceBlockAt
-        : (warnEvery > 0 ? warnEvery * 2 : 150);
+        : (activeWarnEvery > 0 ? activeWarnEvery * 2 : 150);
     final ratio = ref == 0 ? 0 : (todaySwipes * 100) ~/ ref;
     final mood = (ratio >= 80 || todaySwipes >= 150)
         ? UnscrollMood.fried
@@ -221,11 +222,22 @@ class RustEngine {
     }
 
     double progress = 0;
-    if (forceBlockAt > 0 && (!warnEnabled || warnEvery <= 0)) {
+    if (forceBlockAt > 0 &&
+        (todaySwipes >= forceBlockAt || !warnEnabled || warnEvery <= 0)) {
       progress = (todaySwipes / forceBlockAt).clamp(0.0, 1.0);
     } else if (warnEnabled && warnEvery > 0) {
       final mod = todaySwipes % warnEvery;
-      progress = (todaySwipes > 0 && mod == 0) ? 1.0 : mod / warnEvery;
+      if (todaySwipes > 0 && mod == 0) {
+        progress = 1.0;
+      } else if (forceBlockAt > 0 && nextTarget == forceBlockAt) {
+        final cycleStart = (todaySwipes ~/ warnEvery) * warnEvery;
+        final span = forceBlockAt - cycleStart;
+        progress = span <= 0
+            ? 1.0
+            : ((todaySwipes - cycleStart) / span).clamp(0.0, 1.0);
+      } else {
+        progress = mod / warnEvery;
+      }
     }
 
     UnscrollAction action = UnscrollAction.none;

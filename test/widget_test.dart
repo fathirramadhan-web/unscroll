@@ -83,6 +83,30 @@ void main() {
       snoozed: true,
     );
     expect(snoozed.action, UnscrollAction.none);
+
+    final lockedCombo = engine.evaluate(
+      todaySwipes: 43,
+      sessionSwipes: 43,
+      breaksToday: 2,
+      warnEvery: 20,
+      warnEnabled: true,
+      forceBlockAt: 40,
+      snoozed: true,
+    );
+    expect(lockedCombo.nextTarget, 40);
+    expect(lockedCombo.progress, 1.0);
+
+    final justCounting = engine.evaluate(
+      todaySwipes: 63,
+      sessionSwipes: 63,
+      breaksToday: 0,
+      warnEvery: 20,
+      warnEnabled: false,
+      forceBlockAt: 0,
+      snoozed: false,
+    );
+    expect(justCounting.mood, UnscrollMood.tired);
+    expect(justCounting.progress, 0.0);
     expect(engine.shortSha256Hex('@creator|clip').length, 16);
   });
 
@@ -312,5 +336,43 @@ void main() {
     await tester.pumpAndSettle();
     final popupAllowRect = tester.getRect(find.text('Allow').last);
     expect(popupAllowRect.bottom <= 640, isTrue);
+  });
+
+  testWidgets('Combined mode displays lock caption once hard block limit is reached', (
+    WidgetTester tester,
+  ) async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(nativeChannel, (call) async {
+      switch (call.method) {
+        case 'isAccessibilityEnabled':
+        case 'isBatteryOptimizationDisabled':
+        case 'isTrackingActive':
+          return false;
+        case 'getTodayStats':
+          return <String, dynamic>{
+            'scrolls': 43,
+            'interventions': 2,
+            'perApp': <String, dynamic>{'tiktok': 43},
+            'snoozed': true,
+          };
+        default:
+          return null;
+      }
+    });
+    SharedPreferences.setMockInitialValues({
+      'unscroll_onboarding_done': true,
+      'unscroll_warn_enabled': true,
+      'unscroll_warn_every': 20,
+      'unscroll_force_block_at': 40,
+    });
+
+    await tester.pumpWidget(const ProviderScope(child: UnscrollApp()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Feeds lock at 40'), findsOneWidget);
+    expect(
+      find.text('Feeds stay locked for the day at 40 swipes.'),
+      findsOneWidget,
+    );
   });
 }

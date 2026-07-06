@@ -168,7 +168,8 @@ pub fn evaluate_state(
     force_block_at: u32,
     snoozed: bool,
 ) -> UnscrollEvalResult {
-    let mood = evaluate_mood(today_swipes, warn_every, force_block_at) as u8;
+    let active_warn_every = if warn_enabled { warn_every } else { 0 };
+    let mood = evaluate_mood(today_swipes, active_warn_every, force_block_at) as u8;
     let saved_minutes = calculate_saved_minutes(today_swipes, breaks_today);
 
     let next_target = if force_block_at > 0 && (!warn_enabled || warn_every == 0) {
@@ -185,12 +186,22 @@ pub fn evaluate_state(
         0
     };
 
-    let progress_permille = if force_block_at > 0 && (!warn_enabled || warn_every == 0) {
+    let progress_permille = if force_block_at > 0
+        && (today_swipes >= force_block_at || !warn_enabled || warn_every == 0)
+    {
         ((today_swipes.min(force_block_at) as u64 * 1000) / force_block_at as u64) as u32
     } else if warn_enabled && warn_every > 0 {
         let within_cycle = today_swipes % warn_every;
         if today_swipes > 0 && within_cycle == 0 {
             1000
+        } else if force_block_at > 0 && next_target == force_block_at {
+            let cycle_start = (today_swipes / warn_every) * warn_every;
+            let span = force_block_at.saturating_sub(cycle_start);
+            if span == 0 {
+                1000
+            } else {
+                (((today_swipes - cycle_start) as u64 * 1000) / span as u64) as u32
+            }
         } else {
             ((within_cycle as u64 * 1000) / warn_every as u64) as u32
         }
@@ -315,5 +326,13 @@ mod tests {
 
         let snoozed = evaluate_state(300, 100, 3, 100, true, 300, true);
         assert_eq!(snoozed.action, RuleAction::None as u8);
+
+        let locked_combo = evaluate_state(43, 43, 2, 20, true, 40, true);
+        assert_eq!(locked_combo.next_target, 40);
+        assert_eq!(locked_combo.progress_permille, 1000);
+
+        let just_counting = evaluate_state(63, 63, 0, 20, false, 0, false);
+        assert_eq!(just_counting.mood, Mood::Tired as u8);
+        assert_eq!(just_counting.progress_permille, 0);
     }
 }

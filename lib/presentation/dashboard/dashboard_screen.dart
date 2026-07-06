@@ -83,7 +83,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 
   String _captionBelowRing(dynamic s, AppState state) {
-    if (state.forceBlockAt > 0 && !state.warnEnabled) {
+    if (state.forceBlockAt > 0 &&
+        (!state.warnEnabled ||
+            state.stat.todayScrollCount >= state.forceBlockAt ||
+            state.warnEvery <= 0)) {
       return s.hardBlockCaption(state.forceBlockAt);
     }
     if (state.warnEnabled && state.warnEvery > 0) {
