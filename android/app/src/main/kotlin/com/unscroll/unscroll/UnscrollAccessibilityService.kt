@@ -113,6 +113,9 @@ class UnscrollAccessibilityService : AccessibilityService() {
                 cancelPendingScans()
                 OverlayManager.hidePill(this)
             }
+            if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+                OverlayManager.dismissBreakOverlay(this)
+            }
             return
         }
 

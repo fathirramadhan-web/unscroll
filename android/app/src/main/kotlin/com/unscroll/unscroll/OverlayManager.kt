@@ -10,6 +10,7 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
@@ -164,6 +165,21 @@ object OverlayManager {
         }
     }
 
+    private class BreakOverlayScrollView(
+        context: Context,
+        private val onBack: () -> Unit
+    ) : ScrollView(context) {
+        override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+            if (event.keyCode == KeyEvent.KEYCODE_BACK) {
+                if (event.action == KeyEvent.ACTION_UP) {
+                    onBack()
+                }
+                return true
+            }
+            return super.dispatchKeyEvent(event)
+        }
+    }
+
     fun showBreakOverlay(
         context: Context,
         count: Int,
@@ -179,7 +195,10 @@ object OverlayManager {
             val wm = context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager ?: return@post
             val isId = language == "id"
 
-            val scrollRoot = ScrollView(context).apply {
+            val scrollRoot = BreakOverlayScrollView(context) {
+                dismissBreakOverlay(context)
+                if (mode == OverlayActionMode.BLOCK) onStopHere() else onKeepGoing()
+            }.apply {
                 isFillViewport = true
                 setBackgroundColor(Color.parseColor("#F5090B10"))
             }

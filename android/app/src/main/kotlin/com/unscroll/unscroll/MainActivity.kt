@@ -173,6 +173,7 @@ class MainActivity : FlutterActivity() {
     override fun onResume() {
         super.onResume()
         OverlayManager.hidePill(this)
+        OverlayManager.dismissBreakOverlay(this)
     }
 
     override fun onDestroy() {
